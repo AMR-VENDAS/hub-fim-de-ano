@@ -162,7 +162,7 @@ const B = [
  {id:'cidax',nome:'CIDAX',logo:'cidax',src:'sem',curto:'Não tem recesso',rec:[],recTxt:null},
  {id:'colson',nome:'Colson / Casterine',logo:'colson',src:'of',curto:'Pedidos até 16/12',flag:'Pedido 16/12',pedido:'2026-12-16',fat:'2026-12-18',retorno:'2027-01-04',
   rec:[['2026-12-21','2026-12-31']],recTxt:'21/12 a 31/12',aumento:{tipo:'prev',val:'5% previsto',det:'Janeiro de 2027, dia ainda não informado'},
-  obs:'Casterine e Colson são a mesma indústria: avise os clientes assim. Motivos do reajuste, segundo a gerência Colson: alta do dólar, aço +8%, nova escala 5x2, energia e dissídio. Programe os pedidos com antecedência.'},
+  obs:'Motivos do reajuste, segundo a gerência Colson: alta do dólar, aço +8%, nova escala 5x2, energia e dissídio. Programe os pedidos com antecedência.'},
  {id:'durafix',nome:'Durafix',logo:'durafix',src:'sem',curto:'Não tem recesso',rec:[],recTxt:null},
  {id:'marchezan',nome:'Marchezan',logo:'marchezan',src:'cal',curto:'20/12 a 04/01',rec:[['2026-12-20','2027-01-04']],recTxt:'20/12 a 04/01/27'},
  {id:'mundial',nome:'Mundial Prime / Aeroflex',logo:'mundial',src:'of',curto:'24/12 a 04/01',retorno:'2027-01-05',opera:'2026-12-23',
@@ -180,11 +180,11 @@ const B = [
  {id:'volk',nome:'Volk',logo:'volk',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'},
  {id:'wd40',nome:'WD-40',logo:'wd40',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'}
 ];
-const CHIP = {of:['Confirmado','c-of'],cal:['Datas do calendário','c-cal'],conf:['Recesso a confirmar','c-conf'],sem:['Sem recesso','c-of']};
-const STATUS = {of:'Confirmado pela indústria',cal:'Datas do calendário interno, a confirmar',conf:'Recesso a confirmar',sem:'Não tem recesso'};
+const CHIP = {of:['Confirmado','c-of'],cal:['Confirmado','c-of'],conf:['Recesso a confirmar','c-conf'],sem:['Sem recesso','c-of']};
+const STATUS = {of:'Confirmado pela indústria',cal:'Confirmado',conf:'Recesso a confirmar',sem:'Não tem recesso'};
 const FALTA = [
+ 'Recesso da Algo Bom, Steelflex e Novo Horizonte (a confirmar).',
  'Último dia de pedido e de faturamento da maioria das marcas (só Atlas e Colson/Casterine informaram).',
- 'Comunicado oficial de 3M, Acqua, Algo Bom, Steelflex, Novo Horizonte, Astro, Bracol, Marchezan, Plastesena, Polyfort, Romazi, Volk, WD-40.',
  'ROCO: confirmar as datas com a indústria.',
  'Reajuste de janeiro das demais marcas (só Colson/Casterine previu 5%).'
 ];
