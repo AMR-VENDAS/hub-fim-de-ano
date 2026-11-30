@@ -107,6 +107,7 @@ details.falta ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:c
 .cal .day .b{position:absolute;top:-5px;right:-4px;width:19px;height:19px;border-radius:50%;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface);font-family:var(--font-display)}
 .b.p{background:var(--accent);color:var(--accent-ink)} .b.f{background:var(--bad);color:#fff} .b.v{background:var(--ok);color:#fff}
 .cal .day.ring{box-shadow:inset 0 0 0 2px var(--ok)}
+.cal .day.amr{outline:2px dashed var(--accent);outline-offset:-3px}
 .legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px;font-size:.92rem;color:var(--ink2)}
 .legend span{display:inline-flex;align-items:center;gap:8px}
 .legend i{display:inline-block;width:18px;height:18px;border-radius:6px;background:var(--rec)}
@@ -188,6 +189,7 @@ const FALTA = [
  'ROCO: confirmar as datas com a indústria.',
  'Reajuste de janeiro das demais marcas (só Colson/Casterine previu 5%).'
 ];
+const AMR_REC = ['2026-12-22','2027-01-05'];
 const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const MS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const app = document.getElementById('app');
@@ -206,6 +208,7 @@ function logoBox(b, cls){
 let busca = '';
 function home(){
   const dest = [
+    {id:'', n:'22/12', c:'b', t:'Áthila Mendes', s:'Nosso recesso coletivo vai até 05/01'},
     {id:'atlas', n:'14/12', c:'', t:'Atlas', s:'Último dia de pedido'},
     {id:'colson', n:'16/12', c:'', t:'Colson / Casterine', s:'Pedidos aceitos até este dia'},
     {id:'padrao', n:'+9%', c:'', t:'Padrão Forte', s:'Reajuste já em vigor'},
@@ -217,7 +220,7 @@ function home(){
       <p>Recesso, prazos de pedido e reajustes de cada marca. Toque em uma marca para ver o calendário.</p>
     </section>
     <h2 class="sec">Em destaque</h2>
-    <div class="destaques">${dest.map(d=>`<a class="dest" href="#${d.id}"><div class="n ${d.c}">${d.n}</div><div><b>${d.t}</b><span>${d.s}</span></div></a>`).join('')}</div>
+    <div class="destaques">${dest.map(d=>`<${d.id?'a':'div'} class="dest" ${d.id?`href="#${d.id}"`:''}><div class="n ${d.c}">${d.n}</div><div><b>${d.t}</b><span>${d.s}</span></div></${d.id?'a':'div'}>`).join('')}</div>
     <h2 class="sec">Marcas <input class="find" id="find" type="search" placeholder="Buscar marca" aria-label="Buscar marca" value="${esc(busca)}"></h2>
     <div class="tiles" id="tiles"></div>
     <div class="foot">
@@ -244,6 +247,7 @@ function marks(b){
   const m = {};
   const add=(d,k)=>{ (m[d]=m[d]||new Set()).add(k); };
   b.rec.forEach(([a,z])=>{ for(let t=Date.parse(a+'T00:00:00Z'); t<=Date.parse(z+'T00:00:00Z'); t+=864e5) add(new Date(t).toISOString().slice(0,10),'rec'); });
+  for(let t=Date.parse(AMR_REC[0]+'T00:00:00Z'); t<=Date.parse(AMR_REC[1]+'T00:00:00Z'); t+=864e5) add(new Date(t).toISOString().slice(0,10),'amr');
   if(b.pedido) add(b.pedido,'p');
   if(b.fat) add(b.fat,'f');
   if(b.opera) add(b.opera,'f');
@@ -258,7 +262,7 @@ function month(y, mo, m){
     const key = `${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const s = m[key]||new Set();
     const bad = s.has('p')?'<span class="b p">P</span>':s.has('f')?'<span class="b f">F</span>':s.has('v')?'<span class="b v">V</span>':'';
-    h += `<div class="day ${s.has('rec')?'rec':''} ${s.has('v')&&!s.has('rec')?'ring':''}" aria-label="${d} de ${MES[mo]}">${d}${bad}</div>`;
+    h += `<div class="day ${s.has('rec')?'rec':''} ${s.has('amr')?'amr':''} ${s.has('v')&&!s.has('rec')?'ring':''}" aria-label="${d} de ${MES[mo]}">${d}${bad}</div>`;
   }
   return `<div class="month"><h3>${MES[mo][0].toUpperCase()+MES[mo].slice(1)} de ${y}</h3><div class="cal">${h}</div></div>`;
 }
@@ -285,6 +289,7 @@ function textoZap(b){
   if(b.fat) t += `\nÚltimo faturamento: ${fmt(b.fat)}`;
   if(b.retorno) t += `\nRetorno: ${fmt(b.retorno)}`;
   if(b.aumento) t += `\nReajuste: ${b.aumento.val}. ${b.aumento.det}.`;
+  t += '\nA Áthila Mendes está em recesso de 22/12 a 05/01.';
   return t + '\n_Informações sujeitas a atualização._';
 }
 function brand(b){
@@ -298,10 +303,9 @@ function brand(b){
     fact('Retorno', b.retorno?fmtS(b.retorno):(sem?'Não se aplica':''), b.faturaVolta?`Faturamento a partir de ${fmtS(b.faturaVolta)}`:''),
     b.aumento ? fact('Reajuste', b.aumento.val, b.aumento.det, b.aumento.tipo) : fact('Reajuste','', '', '').replace('Aguardando comunicado','Sem aviso até agora')
   ].join('');
-  const calendar = b.rec.length || b.pedido || b.retorno
-    ? `<div class="months">${month(2026,11,m)}${month(2027,0,m)}</div>
-       <div class="legend"><span><i></i>Recesso</span><span><i class="bb" style="background:var(--accent)">P</i>Último dia de pedido</span><span><i class="bb" style="background:var(--bad)">F</i>Último faturamento</span><span><i class="bb" style="background:var(--ok)">V</i>Volta</span></div>`
-    : `<div class="nocal">${sem?'Esta marca não tem recesso no fim de ano.':'Ainda não temos as datas desta marca.'}</div>`;
+  const semDados = !(b.rec.length || b.pedido || b.retorno);
+  const calendar = `${semDados?`<div class="nocal">${sem?'Esta marca não tem recesso no fim de ano.':'Ainda não temos as datas desta marca.'}</div>`:''}<div class="months">${month(2026,11,m)}${month(2027,0,m)}</div>
+       <div class="legend"><span><i></i>Recesso</span><span><i class="bb" style="background:var(--accent)">P</i>Último dia de pedido</span><span><i class="bb" style="background:var(--bad)">F</i>Último faturamento</span><span><i class="bb" style="background:var(--ok)">V</i>Volta</span><span><i style="background:transparent;border:2px dashed var(--accent)"></i>Recesso da Áthila Mendes (22/12 a 05/01)</span></div>`;
   app.innerHTML = `
     <a class="back" href="#" id="back">← Todas as marcas</a>
     <div style="height:18px"></div>
