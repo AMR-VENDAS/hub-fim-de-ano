@@ -61,6 +61,8 @@ h2.sec{font-size:1.2rem;font-weight:800;margin-bottom:14px;display:flex;align-it
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .tile{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);min-width:0}
 @media (prefers-reduced-motion:no-preference){.tile{transition:transform .16s ease,box-shadow .16s ease}.tile:hover{transform:translateY(-3px)}}
+.tile.wide .plate{height:150px}
+@media (min-width:560px){.tile.wide{grid-column:span 2}}
 .tile .plate{background:var(--plate);height:128px;display:flex;align-items:center;justify-content:center;padding:18px 22px;position:relative}
 .tile .plate img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .tile .plate.blue{background:#1a74e2}
@@ -181,6 +183,7 @@ const B = [
  {id:'volk',nome:'Volk',logo:'volk',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'},
  {id:'wd40',nome:'WD-40',logo:'wd40',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'}
 ];
+const AMRB = {id:'amr',nome:'Áthila Mendes Representações',logo:'amr',src:'of',amr:true,curto:'22/12 a 05/01',rec:[['2026-12-22','2027-01-05']],recTxt:'22/12/2026 a 05/01/2027',retorno:'2027-01-06',retTxt:'06/01/2027'};
 const CHIP = {of:['Confirmado','c-of'],cal:['Confirmado','c-of'],conf:['Recesso a confirmar','c-conf'],sem:['Sem recesso','c-of']};
 const STATUS = {of:'Confirmado pela indústria',cal:'Confirmado',conf:'Recesso a confirmar',sem:'Não tem recesso'};
 const FALTA = [
@@ -197,7 +200,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const dd = s => s.slice(8), mm = s => +s.slice(5,7);
 const fmt = s => s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
 const fmtS = s => s.slice(8)+'/'+s.slice(5,7);
-const byId = id => B.find(b=>b.id===id);
+const byId = id => B.find(b=>b.id===id) || (id==='amr' ? AMRB : null);
 
 function logoBox(b, cls){
   if(b.logo) return `<div class="${cls}${b.blue?' blue':''}"><img src="${LOGOS[b.logo]}" alt="Logo ${esc(b.nome)}"></div>`;
@@ -208,7 +211,7 @@ function logoBox(b, cls){
 let busca = '';
 function home(){
   const dest = [
-    {id:'', n:'22/12', c:'b', t:'Áthila Mendes', s:'Nosso recesso coletivo vai até 05/01'},
+    {id:'amr', n:'22/12', c:'b', t:'Áthila Mendes', s:'Nosso recesso coletivo vai até 05/01'},
     {id:'atlas', n:'14/12', c:'', t:'Atlas', s:'Último dia de pedido'},
     {id:'colson', n:'16/12', c:'', t:'Colson / Casterine', s:'Pedidos aceitos até este dia'},
     {id:'padrao', n:'+9%', c:'', t:'Padrão Forte', s:'Reajuste já em vigor'},
@@ -221,6 +224,8 @@ function home(){
     </section>
     <h2 class="sec">Em destaque</h2>
     <div class="destaques">${dest.map(d=>`<${d.id?'a':'div'} class="dest" ${d.id?`href="#${d.id}"`:''}><div class="n ${d.c}">${d.n}</div><div><b>${d.t}</b><span>${d.s}</span></div></${d.id?'a':'div'}>`).join('')}</div>
+    <h2 class="sec">Nosso recesso</h2>
+    <div class="tiles" style="margin-bottom:30px"><a class="tile wide" href="#amr">${logoBox(AMRB,'plate')}<div class="info"><div class="nm">Áthila Mendes Representações</div><div class="when">Férias coletivas: 22/12/2026 a 05/01/2027</div><span class="chip c-of">Confirmado</span></div></a></div>
     <h2 class="sec">Marcas <input class="find" id="find" type="search" placeholder="Buscar marca" aria-label="Buscar marca" value="${esc(busca)}"></h2>
     <div class="tiles" id="tiles"></div>
     <div class="foot">
@@ -281,6 +286,7 @@ function steps(b){
   return L.sort((x,y)=>x.d<y.d?-1:1);
 }
 function textoZap(b){
+  if(b.amr) return ['*Áthila Mendes Representações: férias coletivas*','Recesso: 22/12/2026 a 05/01/2027','Volta: 06/01/2027','_Informações sujeitas a atualização._'].join('\n');
   let t = `*${b.nome}: fim de ano 2026/27*\n`;
   if(b.src==='sem') t += 'Não tem recesso.';
   else if(b.recTxt) t += `Recesso: ${b.recTxt}`;
@@ -293,11 +299,11 @@ function textoZap(b){
   return t + '\n_Informações sujeitas a atualização._';
 }
 function brand(b){
-  const i = B.indexOf(b), prev = B[(i+B.length-1)%B.length], next = B[(i+1)%B.length];
+  const i = B.indexOf(b), prev = B[(i+B.length-1)%B.length] || B[0], next = B[(i+1)%B.length] || B[0];
   const m = marks(b), st = steps(b);
   const fact = (l,v,s,c='')=> `<div class="fact ${c}"><div class="l">${l}</div>${v?`<div class="v">${v}</div>`:'<div class="v na">Aguardando comunicado</div>'}${s?`<div class="s">${s}</div>`:''}</div>`;
   const sem = b.src==='sem';
-  const facts = [
+  const facts = b.amr ? [fact('Recesso', b.recTxt, ''), fact('Volta', fmtS(b.retorno), 'Primeiro dia de trabalho')].join('') : [
     fact('Último pedido', b.pedido?fmtS(b.pedido):(sem?'Não se aplica':''), b.fat?`Faturamento até ${fmtS(b.fat)}`:(b.opera?`Opera normal até ${fmtS(b.opera)}`:'')),
     fact('Recesso', sem?'Não tem recesso':(b.recTxt||''), ''),
     fact('Retorno', b.retorno?fmtS(b.retorno):(sem?'Não se aplica':''), b.faturaVolta?`Faturamento a partir de ${fmtS(b.faturaVolta)}`:''),
@@ -309,13 +315,13 @@ function brand(b){
   app.innerHTML = `
     <a class="back" href="#" id="back">← Todas as marcas</a>
     <div style="height:18px"></div>
-    <section class="brandhead">${logoBox(b,'plate')}<div><h1>${esc(b.nome)}</h1><span class="chip ${CHIP[b.src][1]}">${STATUS[b.src]}</span></div></section>
+    <section class="brandhead">${logoBox(b,'plate')}<div><h1>${esc(b.nome)}</h1><span class="chip ${CHIP[b.src][1]}">${b.amr?'Férias coletivas':STATUS[b.src]}</span></div></section>
     <section class="facts" aria-label="Resumo">${facts}</section>
     <section class="blk"><h2>Calendário</h2>${calendar}</section>
     ${st.length?`<section class="blk"><h2>Programação</h2><ol class="steps">${st.map(s=>`<li class="step ${s.k}"><div class="dt"><b>${dd(s.d)}</b><span>${MS[mm(s.d)-1]}</span></div><div class="tx"><b>${s.t}</b>${s.s?`<span>${s.s}</span>`:''}</div></li>`).join('')}</ol></section>`:''}
     ${b.obs?`<section class="blk"><div class="obs"><b>Importante.</b> ${esc(b.obs)}</div></section>`:''}
     <div class="actions"><button class="btn" id="zap" type="button">Copiar texto para o WhatsApp</button></div>
-    <nav class="nav" aria-label="Outras marcas"><a href="#${prev.id}"><small>← Anterior</small>${esc(prev.nome)}</a><a href="#${next.id}" style="text-align:right"><small>Próxima →</small>${esc(next.nome)}</a></nav>`;
+    ${b.amr?'':`<nav class="nav" aria-label="Outras marcas"><a href="#${prev.id}"><small>← Anterior</small>${esc(prev.nome)}</a><a href="#${next.id}" style="text-align:right"><small>Próxima →</small>${esc(next.nome)}</a></nav>`}`;
   document.getElementById('zap').addEventListener('click', async ()=>{
     const t = textoZap(b);
     try{ await navigator.clipboard.writeText(t); toast('Texto copiado'); }
