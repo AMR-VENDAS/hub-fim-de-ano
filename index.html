@@ -191,7 +191,11 @@ const B = [
  {id:'poly',nome:'Polyfort',logo:'polyfort',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'},
  {id:'roco',nome:'ROCO',logo:'roco',src:'of',curto:'21/12 a 03/01',retorno:'2027-01-04',rec:[['2026-12-21','2027-01-03']],recTxt:'21/12 a 03/01/27',
   obs:'Datas da arte da ROCO. Ainda falta confirmar com a indústria (o calendário interno tinha 15/12 a 04/01).'},
- {id:'romazi',nome:'Romazi',logo:'romazi',src:'cal',curto:'21/12 a 03/01',rec:[['2026-12-21','2027-01-03']],recTxt:'21/12 a 03/01/27'},
+ {id:'romazi',nome:'Romazi',logo:'romazi',src:'of',curto:'Pedidos até 14/12',flag:'Pedido 14/12',pedido:'2026-12-14',pedidoSub:'Pedidos com a tabela de preços atual, limitados à média mensal de compras dos últimos 12 meses.',retorno:'2027-01-04',rec:[['2026-12-21','2027-01-03']],recTxt:'21/12 a 03/01/27',
+  aumento:{tipo:'prev',val:'Reajuste previsto',det:'Janeiro/27 · nova tabela até 15/12',tag:'Reajuste previsto',pct:false},
+  passoExtra:{d:'2026-12-15',t:'Nova tabela de preços',s:'Com os percentuais de reajuste por linha e produto.',k:'ped'},
+  cta:'Até 14/12: preços atuais, limitados à média mensal de compras.',
+  obs:'Motivo do reajuste: alta do câmbio e aumento da resina e do cobre, em toda a linha Romazi. A nova tabela, com os percentuais por linha e produto, sai até 15/12. Pedidos implantados até 14/12 são atendidos com a tabela atual, limitados à média mensal de compras de cada cliente nos últimos 12 meses. As áreas de produção e de vendas ficam em férias coletivas de 21/12 a 03/01, com retorno em 04/01. Não deixe para a última hora.'},
  {id:'steelflex',nome:'Steelflex',logo:'steelflex',src:'cal',curto:'21/12 a 03/01',rec:[['2026-12-21','2027-01-03']],recTxt:'21/12 a 03/01/27'},
  {id:'volk',nome:'Volk',logo:'volk',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'},
  {id:'wd40',nome:'WD-40',logo:'wd40',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'}
@@ -228,6 +232,7 @@ function home(){
     {id:'atlas', n:'14/12', c:'', t:'Atlas', s:'Último dia de pedido'},
     {id:'colson', n:'16/12', c:'', t:'Colson / Casterine', s:'Pedidos aceitos até este dia'},
     {id:'padrao', n:'+9%', c:'', t:'Padrão Forte', s:'Reajuste já em vigor'},
+    {id:'romazi', n:'14/12', c:'', t:'Romazi', s:'Prazo para pedir com os preços atuais'},
     {id:'colson', n:'+5%', c:'b', t:'Colson / Casterine', s:'Previsto para janeiro'}
   ];
   app.innerHTML = `
@@ -289,7 +294,7 @@ function month(y, mo, m){
 function steps(b){
   const L = [];
   if(b.passoExtra) L.push(b.passoExtra);
-  if(b.pedido) L.push({d:b.pedido,t:'Último dia de pedido',s:'',k:'ped'});
+  if(b.pedido) L.push({d:b.pedido,t:'Último dia de pedido',s:b.pedidoSub||'',k:'ped'});
   if(b.opera) L.push({d:b.opera,t:'Última operação normal',s:'Depois deste dia começam as férias coletivas.',k:'fat'});
   if(b.fat) L.push({d:b.fat,t:'Último dia de faturamento',s:'',k:'fat'});
   b.rec.forEach(([a,z])=>{
@@ -377,7 +382,7 @@ function dstate(b, iso){
   if(!b.rec.length) return b.src==='sem' ? 'open' : 'unk';
   if(inRec(b,iso)) return 'closed';
   if(b.fat && iso>b.fat && (!b.retorno || iso<b.retorno)) return 'closed';
-  if(b.pedido && iso>b.pedido && (!b.fat || iso<=b.fat)) return 'amber';
+  if(b.pedido && iso>b.pedido && (!b.retorno || iso<b.retorno) && (!b.fat || iso<=b.fat)) return 'amber';
   return 'open';
 }
 const STC = {open:K.open, amber:K.amber, closed:K.orD, unk:K.unk};
@@ -397,7 +402,7 @@ function stripAumento(c,y,a){
   const hot=a.tipo==='hot', bg=hot?'#FDDCDA':'#FFECC2', fg=hot?'#A81F1B':'#8A4B00';
   fillR(c,bg,50,y,980,92,22);
   txt(c,'REAJUSTE',80,y+26,{s:20,w:800,c:fg});
-  const pv='+'+a.val; const s=fitS(c,pv,900,46,420,FD); txt(c,pv,80,y+62,{s,w:900,f:FD,c:fg});
+  const pv=a.pct===false?a.val:'+'+a.val; const s=fitS(c,pv,900,46,420,FD); txt(c,pv,80,y+62,{s,w:900,f:FD,c:fg});
   const s2=fitS(c,a.det,600,26,470,FB); txt(c,a.det,1000,y+46,{s:s2,w:600,c:fg,a:'right'});
 }
 function timeline(c,y,b){
@@ -423,7 +428,7 @@ function timeline(c,y,b){
   const keep = []; marks.map(m=>({m,i:idx(m)})).filter(o=>o.i>=0&&o.i<N).sort((a,z)=>a.i-z.i).forEach(o=>{ const prev=keep[keep.length-1]; if(!prev||o.i-prev.i>=3) keep.push(o); else if(o.m!==start&&prev.m===start){ keep[keep.length-1]=o; } });
   keep.forEach(o=>{ const x=bx+o.i*dw; c.fillStyle=K.ink; c.fillRect(x-1,y-12,2,10); txt(c,fmtS(o.m),x,y+12,{s:22,w:700,c:K.ink,a:'center'}); });
   y+=36;
-  let lx=bx; ['open','amber','closed','unk'].forEach(st=>{ if(!used.has(st)) return; fillR(c,STC[st],lx,y+6,26,22,6); c.font=`400 24px ${FB}`; const w=c.measureText(STW[st]).width; txt(c,STW[st],lx+34,y+17,{s:24,c:K.ink}); lx+=34+w+34; });
+  let lx=bx; ['open','amber','closed','unk'].forEach(st=>{ if(!used.has(st)) return; fillR(c,STC[st],lx,y+6,26,22,6); const lab=(st==='amber'&&!b.fat)?'Pedidos encerrados':STW[st]; c.font=`400 24px ${FB}`; const w=c.measureText(lab).width; txt(c,lab,lx+34,y+17,{s:24,c:K.ink}); lx+=34+w+34; });
   return y+48;
 }
 function footer(c,amrImg,isAmr){
@@ -434,6 +439,7 @@ function footer(c,amrImg,isAmr){
 }
 function ctaText(b){
   if(b.amr) return 'Estamos em recesso. Programe seus pedidos antes de 22/12.';
+  if(b.cta) return b.cta;
   if(b.pedido) return `Envie seu pedido até ${fmtS(b.pedido)} e evite ficar sem estoque.`;
   if(b.src==='sem') return 'Pode pedir normalmente: sem recesso no fim de ano.';
   if(!b.rec.length) return 'Datas em confirmação. Programe seus pedidos com antecedência.';
@@ -528,7 +534,7 @@ async function generalCanvas(){
     txt(c,main,340,y+rowH/2+1,{s:fitS(c,main,700,27,430,FB),w:700,c:fg});
     const tags=[]; if(b.pedido) tags.push(['Pedido até '+fmtS(b.pedido),K.navy,'#fff']);
     if(b.retorno) tags.push(['Volta '+fmtS(b.retorno),'#fff',K.ink]);
-    if(b.aumento) tags.push([b.aumento.tipo==='hot'?'+'+b.aumento.val.split(' ')[0]+' em vigor':'+'+b.aumento.val.split(' ')[0]+' previsto',b.aumento.tipo==='hot'?K.red:K.or,'#fff']);
+    if(b.aumento) tags.push([(b.aumento.tag||(b.aumento.tipo==='hot'?'+'+b.aumento.val.split(' ')[0]+' em vigor':'+'+b.aumento.val.split(' ')[0]+' previsto')),b.aumento.tipo==='hot'?K.red:K.or,'#fff']);
     let tx=W-40-14;
     tags.reverse().forEach(t=>{ c.font=`700 20px ${FB}`; const tw=c.measureText(t[0]).width+24; tx-=tw; fillR(c,t[1],tx,y+(rowH-40)/2,tw,40,12); txt(c,t[0],tx+tw/2,y+rowH/2+1,{s:20,w:700,c:t[2],a:'center'}); tx-=8; });
   });
