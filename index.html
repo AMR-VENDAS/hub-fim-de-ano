@@ -183,7 +183,7 @@ const B = [
  {id:'marchezan',nome:'Marchezan',logo:'marchezan',src:'cal',curto:'20/12 a 04/01',rec:[['2026-12-20','2027-01-04']],recTxt:'20/12 a 04/01/27'},
  {id:'mundial',nome:'Mundial Prime / Aeroflex',logo:'mundial',src:'of',curto:'24/12 a 04/01',retorno:'2027-01-05',opera:'2026-12-23',
   rec:[['2026-12-24','2027-01-04']],recTxt:'24/12 a 04/01/27',obs:'Férias coletivas. A Aeroflex trabalha normalmente até 23/12/26.'},
- {id:'novoh',nome:'Novo Horizonte',logo:'novohorizonte',src:'conf',curto:'Recesso a confirmar',rec:[],recTxt:null},
+ {id:'novoh',nome:'Novo Horizonte',logo:'novohorizonte',src:'of',curto:'19/12 a 03/01',retorno:'2027-01-04',rec:[['2026-12-19','2027-01-03']],recTxt:'19/12 a 03/01/27'},
  {id:'padrao',nome:'Padrão Forte',logo:'padraoforte',src:'cal',curto:'Recesso 19/12 a 03/01',flag:'+9%',rec:[['2026-12-19','2027-01-03']],recTxt:'19/12 a 03/01/27',
   aumento:{tipo:'hot',val:'9% em média',det:'Em vigor desde 16/11/2026'},passoExtra:{d:'2026-11-16',t:'Reajuste de 9% entrou em vigor',s:'O último dia para pedido sem aumento já passou.',k:'fat'}},
  {id:'plast',nome:'Plastesena',logo:'plastesena',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'},
@@ -201,7 +201,6 @@ B.forEach(b => { if (b.rec.length && !b.retorno) { const last = b.rec[b.rec.leng
 const CHIP = {of:['Confirmado','c-of'],cal:['Confirmado','c-of'],conf:['Recesso a confirmar','c-conf'],sem:['Sem recesso','c-of']};
 const STATUS = {of:'Confirmado pela indústria',cal:'Confirmado',conf:'Recesso a confirmar',sem:'Não tem recesso'};
 const FALTA = [
- 'Recesso da Novo Horizonte (a confirmar).',
  'Último dia de pedido e de faturamento da maioria das marcas (só Atlas e Colson/Casterine informaram).',
  'ROCO: confirmar as datas com a indústria.',
  'Reajuste de janeiro das demais marcas (só Colson/Casterine previu 5%).'
