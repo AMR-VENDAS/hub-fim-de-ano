@@ -192,15 +192,16 @@ const B = [
  {id:'roco',nome:'ROCO',logo:'roco',src:'of',curto:'21/12 a 03/01',retorno:'2027-01-04',rec:[['2026-12-21','2027-01-03']],recTxt:'21/12 a 03/01/27',
   obs:'Datas da arte da ROCO. Ainda falta confirmar com a indústria (o calendário interno tinha 15/12 a 04/01).'},
  {id:'romazi',nome:'Romazi',logo:'romazi',src:'cal',curto:'21/12 a 03/01',rec:[['2026-12-21','2027-01-03']],recTxt:'21/12 a 03/01/27'},
- {id:'steelflex',nome:'Steelflex',logo:'steelflex',src:'conf',curto:'Recesso a confirmar',rec:[],recTxt:null},
+ {id:'steelflex',nome:'Steelflex',logo:'steelflex',src:'cal',curto:'21/12 a 03/01',rec:[['2026-12-21','2027-01-03']],recTxt:'21/12 a 03/01/27'},
  {id:'volk',nome:'Volk',logo:'volk',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'},
  {id:'wd40',nome:'WD-40',logo:'wd40',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'}
 ];
 const AMRB = {id:'amr',nome:'Áthila Mendes Representações',logo:'amr',src:'of',amr:true,curto:'22/12 a 05/01',rec:[['2026-12-22','2027-01-05']],recTxt:'22/12/2026 a 05/01/2027',retorno:'2027-01-06',retTxt:'06/01/2027'};
+B.forEach(b => { if (b.rec.length && !b.retorno) { const last = b.rec[b.rec.length-1][1]; b.retorno = new Date(Date.parse(last + 'T00:00:00Z') + 864e5).toISOString().slice(0,10); b.retInfer = true; } });
 const CHIP = {of:['Confirmado','c-of'],cal:['Confirmado','c-of'],conf:['Recesso a confirmar','c-conf'],sem:['Sem recesso','c-of']};
 const STATUS = {of:'Confirmado pela indústria',cal:'Confirmado',conf:'Recesso a confirmar',sem:'Não tem recesso'};
 const FALTA = [
- 'Recesso da Steelflex e Novo Horizonte (a confirmar).',
+ 'Recesso da Novo Horizonte (a confirmar).',
  'Último dia de pedido e de faturamento da maioria das marcas (só Atlas e Colson/Casterine informaram).',
  'ROCO: confirmar as datas com a indústria.',
  'Reajuste de janeiro das demais marcas (só Colson/Casterine previu 5%).'
@@ -321,7 +322,7 @@ function brand(b){
   const facts = b.amr ? [fact('Recesso', b.recTxt, ''), fact('Volta', fmtS(b.retorno), 'Primeiro dia de trabalho')].join('') : [
     fact('Último pedido', b.pedido?fmtS(b.pedido):(sem?'Não se aplica':''), b.fat?`Faturamento até ${fmtS(b.fat)}`:(b.opera?`Opera normal até ${fmtS(b.opera)}`:'')),
     fact('Recesso', sem?'Não tem recesso':(b.recTxt||''), ''),
-    fact('Retorno', b.retorno?fmtS(b.retorno):(sem?'Não se aplica':''), b.faturaVolta?`Faturamento a partir de ${fmtS(b.faturaVolta)}`:''),
+    fact('Retorno', b.retorno?fmtS(b.retorno):(sem?'Não se aplica':''), b.faturaVolta?`Faturamento a partir de ${fmtS(b.faturaVolta)}`:(b.retInfer?'Dia seguinte ao fim do recesso':'')),
     b.aumento ? fact('Reajuste', b.aumento.val, b.aumento.det, b.aumento.tipo) : fact('Reajuste','', '', '').replace('Aguardando comunicado','Sem aviso até agora')
   ].join('');
   const semDados = !(b.rec.length || b.pedido || b.retorno);
