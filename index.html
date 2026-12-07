@@ -107,6 +107,8 @@ details.falta ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:c
 .cal .day.x{background:transparent}
 .cal .day.rec{background:var(--rec);color:var(--rec-ink);font-weight:800}
 .cal .day .b{position:absolute;top:-5px;right:-4px;width:19px;height:19px;border-radius:50%;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface);font-family:var(--font-display)}
+.b.bol{background:#E8A317;color:#12213F}
+.step.bol .dt{background:#E8A317;color:#12213F}.step.bol .dt span{color:#12213F}
 .b.p{background:var(--accent);color:var(--accent-ink)} .b.f{background:var(--bad);color:#fff} .b.v{background:var(--ok);color:#fff}
 .cal .day.ring{box-shadow:inset 0 0 0 2px var(--ok)}
 .cal .day.amr{outline:2px dashed var(--accent);outline-offset:-3px}
@@ -186,7 +188,9 @@ const B = [
   aumento:{tipo:'prev',val:'Reajuste previsto',det:'Janeiro/27 · percentual ainda não definido',tag:'Reajuste previsto',pct:false},
   cta:'Previsão de reajuste em janeiro: faça seu pedido agora.',
   obs:'Férias coletivas. A Aeroflex trabalha normalmente até 23/12/26. Há previsão de reajuste para janeiro de 2027, ainda sem percentual. A Aeroflex não vai programar pedidos: este é o momento de fazer o seu.'},
- {id:'novoh',nome:'Novo Horizonte',logo:'novohorizonte',src:'of',curto:'19/12 a 03/01',retorno:'2027-01-04',rec:[['2026-12-19','2027-01-03']],recTxt:'19/12 a 03/01/27'},
+ {id:'novoh',nome:'Novo Horizonte',logo:'novohorizonte',src:'of',curto:'21/12 a 03/01',flag:'Boleto 18/12',retorno:'2027-01-04',boleto:'2026-12-18',rec:[['2026-12-21','2027-01-03']],recTxt:'21/12 a 03/01/27',
+  avisoCard:['2ª via de boleto: até 18/12.','Sem prorrogação automática dos vencimentos.'],
+  obs:'Férias coletivas a partir de 21/12/2026, com retorno em 04/01/2027. Confira seu controle de contas a pagar para não ficar com boletos em aberto: se houver pendência, peça a segunda via até 18/12/2026. Durante as férias não haverá prorrogação automática dos vencimentos. Antecipe ou agende os pagamentos para o título não ir a protesto, como indica o boleto. Os boletos são enviados por e-mail, automaticamente, no dia do faturamento.'},
  {id:'padrao',nome:'Padrão Forte',logo:'padraoforte',src:'cal',curto:'Recesso 19/12 a 03/01',flag:'+9%',rec:[['2026-12-19','2027-01-03']],recTxt:'19/12 a 03/01/27',
   aumento:{tipo:'hot',val:'9% em média',det:'Em vigor desde 16/11/2026'},passoExtra:{d:'2026-11-16',t:'Reajuste de 9% entrou em vigor',s:'O último dia para pedido sem aumento já passou.',k:'fat'}},
  {id:'plast',nome:'Plastesena',logo:'plastesena',src:'cal',curto:'Dias 24, 25, 31/12 e 01/01',rec:[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']],recTxt:'24 e 25/12 e 31/12 e 01/01'},
@@ -252,7 +256,7 @@ function home(){
     <div class="tiles" id="tiles"></div>
     <div class="foot">
       <details class="falta"><summary>O que ainda falta</summary><ul>${FALTA.map(f=>`<li>${f}</li>`).join('')}</ul></details>
-      <span>Informações sujeitas a atualização. Última atualização: 02/12/2026.</span>
+      <span>Informações sujeitas a atualização. Última atualização: 07/12/2026.</span>
     </div>`;
   document.getElementById('mkgeral').addEventListener('click',makeGeneral);
   const f = document.getElementById('find');
@@ -277,6 +281,7 @@ function marks(b){
   b.rec.forEach(([a,z])=>{ for(let t=Date.parse(a+'T00:00:00Z'); t<=Date.parse(z+'T00:00:00Z'); t+=864e5) add(new Date(t).toISOString().slice(0,10),'rec'); });
   for(let t=Date.parse(AMR_REC[0]+'T00:00:00Z'); t<=Date.parse(AMR_REC[1]+'T00:00:00Z'); t+=864e5) add(new Date(t).toISOString().slice(0,10),'amr');
   if(b.pedido) add(b.pedido,'p');
+  if(b.boleto) add(b.boleto,'b');
   if(b.fat) add(b.fat,'f');
   if(b.opera) add(b.opera,'f');
   if(b.retorno) add(b.retorno,'v');
@@ -289,7 +294,7 @@ function month(y, mo, m){
   for(let d=1; d<=n; d++){
     const key = `${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const s = m[key]||new Set();
-    const bad = s.has('p')?'<span class="b p">P</span>':s.has('f')?'<span class="b f">F</span>':s.has('v')?'<span class="b v">V</span>':'';
+    const bad = s.has('p')?'<span class="b p">P</span>':s.has('f')?'<span class="b f">F</span>':s.has('b')?'<span class="b bol">B</span>':s.has('v')?'<span class="b v">V</span>':'';
     h += `<div class="day ${s.has('rec')?'rec':''} ${s.has('amr')?'amr':''} ${s.has('v')&&!s.has('rec')?'ring':''}" aria-label="${d} de ${MES[mo]}">${d}${bad}</div>`;
   }
   return `<div class="month"><h3>${MES[mo][0].toUpperCase()+MES[mo].slice(1)} de ${y}</h3><div class="cal">${h}</div></div>`;
@@ -297,6 +302,7 @@ function month(y, mo, m){
 function steps(b){
   const L = [];
   if(b.passoExtra) L.push(b.passoExtra);
+  if(b.boleto) L.push({d:b.boleto,t:'Último dia para pedir a 2ª via de boleto',s:'Sem prorrogação automática dos vencimentos nas férias. Antecipe ou agende os pagamentos para evitar protesto.',k:'bol'});
   if(b.pedido) L.push({d:b.pedido,t:'Último dia de pedido',s:b.pedidoSub||'',k:'ped'});
   if(b.opera) L.push({d:b.opera,t:'Última operação normal',s:'Depois deste dia começam as férias coletivas.',k:'fat'});
   if(b.fat) L.push({d:b.fat,t:'Último dia de faturamento',s:'',k:'fat'});
@@ -334,7 +340,7 @@ function brand(b){
   ].join('');
   const semDados = !(b.rec.length || b.pedido || b.retorno);
   const calendar = `${semDados?`<div class="nocal">${sem?'Esta marca não tem recesso no fim de ano.':'Ainda não temos as datas desta marca.'}</div>`:''}<div class="months">${month(2026,11,m)}${month(2027,0,m)}</div>
-       <div class="legend"><span><i></i>Recesso</span><span><i class="bb" style="background:var(--accent)">P</i>Último dia de pedido</span><span><i class="bb" style="background:var(--bad)">F</i>Último faturamento</span><span><i class="bb" style="background:var(--ok)">V</i>Volta</span><span><i style="background:transparent;border:2px dashed var(--accent)"></i>Recesso da Áthila Mendes (22/12 a 05/01)</span></div>`;
+       <div class="legend"><span><i></i>Recesso</span><span><i class="bb" style="background:var(--accent)">P</i>Último dia de pedido</span><span><i class="bb" style="background:var(--bad)">F</i>Último faturamento</span><span><i class="bb" style="background:var(--ok)">V</i>Volta</span>${b.boleto?'<span><i class="bb" style="background:#E8A317;color:#12213F">B</i>2ª via de boleto</span>':''}<span><i style="background:transparent;border:2px dashed var(--accent)"></i>Recesso da Áthila Mendes (22/12 a 05/01)</span></div>`;
   app.innerHTML = `
     <a class="back" href="#" id="back">← Todas as marcas</a>
     <div style="height:18px"></div>
@@ -438,7 +444,7 @@ function footer(c,amrImg,isAmr){
   const fy=1200; c.fillStyle='#fff'; c.fillRect(0,fy,1080,150); c.fillStyle=K.line; c.fillRect(0,fy,1080,2);
   const ah=54, aw=amrImg.width*(ah/amrImg.height); c.drawImage(amrImg,(1080-aw)/2,fy+14,aw,ah);
   if(!isAmr) txt(c,'Áthila Mendes em recesso: 22/12 a 05/01',540,fy+90,{s:28,w:700,c:K.ink,a:'center'});
-  txt(c,'Informações sujeitas a atualização. Atualizado em 02/12/2026.',540,fy+(isAmr?100:126),{s:22,c:K.muted,a:'center'});
+  txt(c,'Informações sujeitas a atualização. Atualizado em 07/12/2026.',540,fy+(isAmr?100:126),{s:22,c:K.muted,a:'center'});
 }
 function ctaText(b){
   if(b.amr) return 'Estamos em recesso. Programe seus pedidos antes de 22/12.';
@@ -491,7 +497,7 @@ async function cardCanvas(b){
     y+=hh+18;
     if(!b.amr){
       const nh=compact?90:116; fillR(c,'#E3E7EF',50,y,980,nh,22);
-      txt(c,'Último dia de pedido e de faturamento:',540,y+nh/2-17,{s:27,w:700,c:'#33425F',a:'center'}); txt(c,'aguardando comunicado da indústria.',540,y+nh/2+17,{s:27,w:700,c:'#33425F',a:'center'});
+      txt(c,(b.avisoCard?b.avisoCard[0]:'Último dia de pedido e de faturamento:'),540,y+nh/2-17,{s:27,w:700,c:'#33425F',a:'center'}); txt(c,(b.avisoCard?b.avisoCard[1]:'aguardando comunicado da indústria.'),540,y+nh/2+17,{s:27,w:700,c:'#33425F',a:'center'});
       y+=nh+(compact?16:30);
     } else y+=14;
     if(b.aumento){ stripAumento(c,y,b.aumento); y+=92+18; }
@@ -537,12 +543,13 @@ async function generalCanvas(){
     txt(c,main,340,y+rowH/2+1,{s:fitS(c,main,700,27,430,FB),w:700,c:fg});
     const tags=[]; if(b.pedido) tags.push(['Pedido até '+fmtS(b.pedido),K.navy,'#fff']);
     if(b.retorno) tags.push(['Volta '+fmtS(b.retorno),'#fff',K.ink]);
+    if(b.boleto) tags.push(['Boleto '+fmtS(b.boleto),K.amber,K.ink]);
     if(b.aumento) tags.push([(b.aumento.tag||(b.aumento.tipo==='hot'?'+'+b.aumento.val.split(' ')[0]+' em vigor':'+'+b.aumento.val.split(' ')[0]+' previsto')),b.aumento.tipo==='hot'?K.red:K.or,'#fff']);
     let tx=W-40-14;
     tags.reverse().forEach(t=>{ c.font=`700 20px ${FB}`; const tw=c.measureText(t[0]).width+24; tx-=tw; fillR(c,t[1],tx,y+(rowH-40)/2,tw,40,12); txt(c,t[0],tx+tw/2,y+rowH/2+1,{s:20,w:700,c:t[2],a:'center'}); tx-=8; });
   });
   const fy=top+list.length*(rowH+gap)+10;
-  txt(c,'Informações sujeitas a atualização. Atualizado em 02/12/2026.',W/2,fy+14,{s:24,w:600,c:K.ink,a:'center'});
+  txt(c,'Informações sujeitas a atualização. Atualizado em 07/12/2026.',W/2,fy+14,{s:24,w:600,c:K.ink,a:'center'});
   const amrImg = loaded[0]; if(amrImg){ const ah=56, aw=amrImg.width*(ah/amrImg.height); c.drawImage(amrImg,(W-aw)/2,fy+50,aw,ah); }
   return cv;
 }
